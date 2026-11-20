@@ -56,11 +56,31 @@ google_sheet <- function(gs, gid) {
     "&gid=",
     gid
   )
-  dt <- data.table::fread(
-    sheet_path,
-    dec = ",", sep = "\t", na.strings = c("NA", "NaN", "-", "#N/A"), 
-    header = TRUE
+  
+  dt <- tryCatch(
+    {
+      data.table::fread(
+        sheet_path,
+        dec = ",", sep = "\t", na.strings = c("NA", "NaN", "-", "#N/A"), 
+        header = TRUE
+      )
+    },
+    warning = function(w) {
+      stop(
+        "Error downloading or parsing Google Sheet (gid=", gid, ").\n",
+        "Original warning: ", conditionMessage(w),
+        call. = FALSE
+      )
+    },
+    error = function(e) {
+      stop(
+        "Error downloading or parsing Google Sheet (gid=", gid, ").\n",
+        "Original error: ", conditionMessage(e),
+        call. = FALSE
+      )
+    }
   )
+  
   return(dt)
 }
 
