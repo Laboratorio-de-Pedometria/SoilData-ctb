@@ -4,7 +4,7 @@
 # Source helper functions and packages
 source("./helper.R")
 
-# Google Sheet #####################################################################################
+# Google Sheet #################################################################
 # ctb0102
 # Dados de "Solos do Oeste do Paraná"
 # 
@@ -12,22 +12,22 @@ source("./helper.R")
 # NotebookLM: https://notebooklm.google.com/notebook/39204d76-b4d2-4007-a110-7de7830385da
 ctb0102_ids <- soildata_catalog("ctb0102")
 
-# validation #######################################################################################
+# validation ###################################################################
 ctb0102_validation <- google_sheet(ctb0102_ids$gs_id, ctb0102_ids$gid_validation)
 check_sheet_validation(ctb0102_validation)
 
-# citation #########################################################################################
+# citation #####################################################################
 ctb0102_citation <- google_sheet(ctb0102_ids$gs_id, ctb0102_ids$gid_citation)
 str(ctb0102_citation)
 
 # dataset_titulo
-# Check for the string "Título" in column "campo". Then get the corresponding row value from column
-# "valor".
+# Check for the string "Título" in column "campo". Then get the corresponding 
+# row value from column "valor".
 dataset_titulo <- ctb0102_citation[campo == "Título", valor]
 
 # dataset_licenca
-# Check for the string "Termos de uso" in column "campo". Then get the corresponding row value from
-# column "valor".
+# Check for the string "Termos de uso" in column "campo". Then get the 
+# corresponding row value from column "valor".
 dataset_licenca <- ctb0102_citation[campo == "Termos de uso", valor]
 
 # Refactor data.table
@@ -38,7 +38,7 @@ ctb0102_citation <- data.table::data.table(
 )
 print(ctb0102_citation)
 
-# event #####################################################################################
+# event ########################################################################
 ctb0102_event <- google_sheet(ctb0102_ids$gs_id, ctb0102_ids$gid_event)
 str(ctb0102_event)
 
@@ -152,7 +152,7 @@ ctb0102_event[, .N, by = rochosidade]
 
 str(ctb0102_event)
 
-# layers ###########################################################################################
+# layers #######################################################################
 ctb0102_layer <- google_sheet(ctb0102_ids$gs_id, ctb0102_ids$gid_layer)
 str(ctb0102_layer)
 
@@ -164,9 +164,10 @@ ctb0102_layer[, observacao_id := as.character(observacao_id)]
 ctb0102_layer[, .N, by = observacao_id]
 
 # ID da camada -> camada_nome
-# The authors use the suffix "n" to designate B horizons with shinny peds and increased clay content
-# in soil profiles classified as Nitossolo. This is a common practice in the region. However, the
-# correct designation for these horizons according to official guidelines would be "Bt". We change
+# The authors use the suffix "n" to designate B horizons with shinny peds and 
+# increased clay content in soil profiles classified as Nitossolo. This is a 
+# common practice in the region. However, the correct designation for these 
+# horizons according to official guidelines would be "Bt". We change
 # the names accordingly.
 data.table::setnames(ctb0102_layer, old = "ID da camada", new = "camada_nome")
 ctb0102_layer[, camada_nome := as.character(camada_nome)]
@@ -368,7 +369,7 @@ summary(ctb0102_layer[, dsi])
 
 str(ctb0102_layer)
 
-# Merge ############################################################################################
+# Merge ########################################################################
 # events and layers
 ctb0102 <- merge(ctb0102_event, ctb0102_layer, all = TRUE)
 ctb0102[, dataset_id := "ctb0102"]
@@ -389,6 +390,6 @@ if (FALSE) {
   mapview::mapview(ctb0102_sf["argila"])
 }
 
-# Write to disk ####################################################################################
+# Write to disk ################################################################
 ctb0102 <- select_output_columns(ctb0102)
 data.table::fwrite(ctb0102, "ctb0102/ctb0102.csv")
