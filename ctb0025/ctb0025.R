@@ -107,7 +107,8 @@ ctb0025_event_sf <- sf::st_as_sf(
   coords = c("coord_x", "coord_y"), crs = 4326
 )
 ctb0025_event_sf <- sf::st_transform(ctb0025_event_sf, 32724)
-amount <- 30  # meters
+amount <- 30 # meters
+set.seed(1984)
 ctb0025_event_sf <- sf::st_jitter(ctb0025_event_sf, amount = amount)
 ctb0025_event_sf <- sf::st_transform(ctb0025_event_sf, 4326)
 ctb0025_event_sf <- sf::st_coordinates(ctb0025_event_sf)
